@@ -240,6 +240,10 @@
 
 
     .poi-pin span { display:flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; background:#0b1220; border:2px solid; font-size:12px; line-height:1; box-shadow:0 1px 4px rgba(0,0,0,.6); }
+    .poi-pin.hot span { transform: scale(1.5); box-shadow: 0 0 0 3px rgba(255,255,255,.5); }
+    .poi-pin span { transition: transform .12s; }
+    .poi-tip { background:#0b1220; color:#e2e8f0; border:1px solid #334155; font-size:12px; }
+    .poi-tip::before { border-top-color:#334155 !important; }
     /* Photos / Street View toggle */
     .media-tabs { display:flex; align-items:center; gap:6px; padding:8px 10px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
     .media-tabs button { all:unset; cursor:pointer; padding:5px 12px; border-radius:999px; font-size:0.8rem; font-weight:700; color:var(--muted); border:1px solid var(--border); }
@@ -891,6 +895,7 @@
       highway: { label: "Highway Access", color: "#e2e8f0", icon: "🛣️" }
     };
     let poiMarkers = {};
+    function hoverPoi(key, on) { const m = poiMarkers[key]; if (!m || !leafletMap) return; on ? m.openTooltip() : m.closeTooltip(); const el = m.getElement && m.getElement(); if (el) el.classList.toggle("hot", on); }
     function focusPoi(key) {
       const mc = document.getElementById("card-map");
       if (mc && mc.classList.contains("collapsed")) { toggleCard("map", true); setTimeout(() => focusPoi(key), 150); return; }
@@ -905,7 +910,7 @@
       const cats = Object.keys(POI_CATS).filter(k => (p[k] || []).length);
       if (!cats.length) return '<div style="color:var(--muted);font-size:0.8rem;">Nearby places not available for this house.</div>';
       return cats.map(k => `<div class="poi-cat"><h5 style="color:${POI_CATS[k].color}"><span class="poi-dot" style="background:${POI_CATS[k].color}"></span>${POI_CATS[k].icon} ${POI_CATS[k].label}</h5>` +
-        p[k].map((x, i) => `<div class="poi-item" style="border-left-color:${POI_CATS[k].color}" onclick="focusPoi('${k}${i}')"><span>${x.name}${x.cuisine ? ` <span class="sub">· ${x.cuisine}</span>` : ''}</span><span class="mi">${x.mi.toFixed(1)} mi</span></div>`).join('') + `</div>`).join('');
+        p[k].map((x, i) => `<div class="poi-item" style="border-left-color:${POI_CATS[k].color}" onclick="focusPoi('${k}${i}')" onmouseenter="hoverPoi('${k}${i}', true)" onmouseleave="hoverPoi('${k}${i}', false)"><span>${x.name}${x.cuisine ? ` <span class="sub">· ${x.cuisine}</span>` : ''}</span><span class="mi">${x.mi.toFixed(1)} mi</span></div>`).join('') + `</div>`).join('');
     }
 
     const STATUS_LABEL = { unchecked: "⏳ Needs recheck", available: "✅ Available", pending: "⚠ Pending", offmarket: "❌ Off-market" };
@@ -958,6 +963,7 @@
           const gm2 = `https://www.google.com/maps/dir/?api=1&origin=${l.lat},${l.lon}&destination=${x.lat},${x.lon}&travelmode=driving`;
           const m = L.marker([x.lat, x.lon], { icon: L.divIcon({ className: "poi-pin", html: `<span style="border-color:${POI_CATS[k].color}">${POI_CATS[k].icon}</span>`, iconSize: [24, 24], iconAnchor: [12, 12], popupAnchor: [0, -10] }) })
             .bindPopup(`<b>${POI_CATS[k].icon} ${x.name}</b><br>${POI_CATS[k].label}${x.cuisine ? ' · ' + x.cuisine : ''} · ${x.mi.toFixed(1)} mi from house<br><a href="${gm2}" target="_blank">Directions ↗</a>`);
+          m.bindTooltip(`${POI_CATS[k].icon} <b>${x.name}</b> · ${x.mi.toFixed(1)} mi`, { direction: "top", offset: [0, -10], className: "poi-tip" });
           m.addTo(grp);
           poiMarkers[k + i] = m;
         });
