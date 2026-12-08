@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow" />
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DFW Midpoint Rentals</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
@@ -218,6 +218,25 @@
       overflow: hidden;
     }
     .card-pad { padding: 15px 16px; }
+
+    /* Collapsible cards */
+    .cc-head { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 16px; cursor: pointer; border-bottom: 1px solid var(--border); }
+    .cc-head:hover { background: rgba(255,255,255,0.03); }
+    .cc-head:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .cc-title { font-weight: 800; font-size: 0.95rem; white-space: nowrap; }
+    .cc-sum { flex: 1; text-align: right; font-size: 0.76rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cc-chev { transition: transform .15s; color: var(--muted); }
+    .cc.collapsed .cc-chev { transform: rotate(-90deg); }
+    .cc.collapsed .cc-body { display: none; }
+    .cc.collapsed .cc-head { border-bottom: 0; }
+    .cc-tools { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 10px; }
+    .cc-tools .btn { padding: 4px 10px; font-size: 0.74rem; }
+    .vars-details { margin-top: 12px; }
+    .vars-details > summary { cursor: pointer; font-size: 0.8rem; font-weight: 700; color: var(--accent); padding: 8px 0; list-style: none; }
+    .vars-details > summary::-webkit-details-marker { display: none; }
+    .vars-details[open] > summary { margin-bottom: 4px; }
+    @media (max-width: 600px) { .cc-sum { display: none; } }
+    @media print { .cc .cc-body { display: block !important; } .cc-tools, .cc-chev { display: none !important; } }
 
     /* Photo Gallery (scrollable right on the page) */
     .gallery-stage {
@@ -853,6 +872,8 @@
     };
     let poiMarkers = {};
     function focusPoi(key) {
+      const mc = document.getElementById("card-map");
+      if (mc && mc.classList.contains("collapsed")) { toggleCard("map", true); setTimeout(() => focusPoi(key), 150); return; }
       const m = poiMarkers[key];
       if (!m || !leafletMap) return;
       leafletMap.setView(m.getLatLng(), Math.min(16, Math.max(leafletMap.getZoom(), 14)), { animate: true });
@@ -865,6 +886,22 @@
       if (!cats.length) return '<div style="color:var(--muted);font-size:0.8rem;">Nearby places not available for this house.</div>';
       return cats.map(k => `<div class="poi-cat"><h5 style="color:${POI_CATS[k].color}"><span class="poi-dot" style="background:${POI_CATS[k].color}"></span>${POI_CATS[k].icon} ${POI_CATS[k].label}</h5>` +
         p[k].map((x, i) => `<div class="poi-item" style="border-left-color:${POI_CATS[k].color}" onclick="focusPoi('${k}${i}')"><span>${x.name}${x.cuisine ? ` <span class="sub">· ${x.cuisine}</span>` : ''}</span><span class="mi">${x.mi.toFixed(1)} mi</span></div>`).join('') + `</div>`).join('');
+    }
+
+    const STATUS_LABEL = { unchecked: "⏳ Needs recheck", available: "✅ Available", pending: "⚠ Pending", offmarket: "❌ Off-market" };
+    function isOpen(id, def) { const c = saved.collapsed || {}; return (id in c) ? !c[id] : def; }
+    function setOpen(id, open) { saved.collapsed = saved.collapsed || {}; saved.collapsed[id] = !open; persist(); }
+    const CARD_IDS = ["map","traffic","street","info","monthly","movein","status","nearby"];
+    function refreshMap() { if (leafletMap) setTimeout(() => { leafletMap.invalidateSize(); if (window._mapBounds) leafletMap.fitBounds(window._mapBounds, { padding: [24, 24] }); }, 60); }
+    function toggleCard(id, def) {
+      const el = document.getElementById("card-" + id); if (!el) return;
+      const open = el.classList.contains("collapsed");
+      el.classList.toggle("collapsed", !open); setOpen(id, open);
+      if (open && id === "map") refreshMap();
+    }
+    function setAllCards(open) {
+      CARD_IDS.forEach(id => { setOpen(id, open); const el = document.getElementById("card-" + id); if (el) el.classList.toggle("collapsed", !open); });
+      if (open) refreshMap();
     }
     let leafletMap = null;
     function drawMap(l) {
@@ -908,7 +945,8 @@
         overlays[`<span style="color:${POI_CATS[k].color}">●</span> ${POI_CATS[k].label}`] = grp;
       });
       if (Object.keys(overlays).length) L.control.layers(null, overlays, { collapsed: true }).addTo(leafletMap);
-      leafletMap.fitBounds(L.latLngBounds([H, SETH, AUSTIN].concat(l.routeSeth || [], l.routeAustin || [])), { padding: [24, 24] });
+      window._mapBounds = L.latLngBounds([H, SETH, AUSTIN].concat(l.routeSeth || [], l.routeAustin || []));
+      leafletMap.fitBounds(window._mapBounds, { padding: [24, 24] });
     }
 
     function calcCosts(l) {
@@ -1106,8 +1144,8 @@
       ].filter(Boolean).join(" + ");
 
       stage.innerHTML = `
+        <div class="cc-tools"><button class="btn" onclick="setAllCards(true)">Expand all</button><button class="btn" onclick="setAllCards(false)">Collapse all</button></div>
         <div class="house-grid">
-          <!-- LEFT COLUMN: Photos + Hourly Traffic Chart -->
           <div class="col-stack">
             <section class="card-box">
               <div class="gallery-stage">
@@ -1134,31 +1172,13 @@
               </div>
             </section>
 
-            <!-- Hourly Traffic Chart (Red = Austin, Blue = Seth & Davis) -->
-            <section class="card-box card-pad">
-              <div class="traffic-head">
-                <h2>Hourly Traffic Travel Time (6:00 AM – 10:00 PM)</h2>
-                <div class="traffic-pills">
-                  <span class="t-pill blue"><span class="dot" style="background:var(--blue);"></span>Seth &amp; Davis: ${l.sethMin}–${bluePeak}m (${l.sethMi} mi)</span>
-                  <span class="t-pill red"><span class="dot" style="background:var(--red);"></span>Austin: ${l.austinMin}–${redPeak}m (${l.austinMi} mi)</span>
-                </div>
-              </div>
-              ${buildHourlyTrafficSvg(l)}
-              <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:6px; font-size:0.74rem; color:var(--muted);">
-                <span><strong style="color:#93c5fd;">Blue:</strong> 2745 Dallas Pkwy, Plano 75093 (Seth &amp; Davis)</span>
-                <span><strong style="color:#fca5a5;">Red:</strong> 3333 Miller Park S, Garland 75042 (Austin)</span>
-              </div>
-            </section>
-
-            <!-- Local route map -->
-            <section class="card-box card-pad">
-              <div class="traffic-head">
-                <h2>Route Map</h2>
-                <div class="traffic-pills">
+            <section class="card-box cc ${isOpen('map',true) ? '' : 'collapsed'}" id="card-map">
+              <button class="cc-head" onclick="toggleCard('map', true)"><span class="cc-title">🗺 Route Map &amp; Nearby Pins</span><span class="cc-sum">S&amp;D ${l.sethMin}m · Austin ${l.austinMin}m</span><span class="cc-chev">▾</span></button>
+              <div class="cc-body card-pad">
+                <div class="traffic-pills" style="margin-bottom:10px;">
                   <span class="t-pill blue">Seth &amp; Davis: ${l.sethMi} mi · ${l.sethMin}m</span>
                   <span class="t-pill red">Austin: ${l.austinMi} mi · ${l.austinMin}m</span>
                 </div>
-              </div>
               <div id="houseMap"></div>
               <div class="map-legend">
                 <span><span style="color:#fbbf24;font-size:15px;">★</span> House</span>
@@ -1167,11 +1187,27 @@
                 ${Object.keys(POI_CATS).filter(k => (l.pois || {})[k] && l.pois[k].length).map(k => `<span><span class="dot" style="background:${POI_CATS[k].color};"></span> ${POI_CATS[k].label}</span>`).join('')}
                 <span>Click any pin, route, or place on the right</span>
               </div>
+              </div>
             </section>
 
-            <!-- Street View -->
-            <section class="card-box card-pad">
-              <div class="traffic-head"><h2>Street View — the Neighborhood</h2></div>
+            <section class="card-box cc ${isOpen('traffic',true) ? '' : 'collapsed'}" id="card-traffic">
+              <button class="cc-head" onclick="toggleCard('traffic', true)"><span class="cc-title">🚗 Hourly Commute (6 AM – 10 PM)</span><span class="cc-sum">peak S&amp;D ${bluePeak}m · Austin ${redPeak}m</span><span class="cc-chev">▾</span></button>
+              <div class="cc-body card-pad">
+                <div class="traffic-pills">
+                  <span class="t-pill blue"><span class="dot" style="background:var(--blue);"></span>Seth &amp; Davis: ${l.sethMin}–${bluePeak}m (${l.sethMi} mi)</span>
+                  <span class="t-pill red"><span class="dot" style="background:var(--red);"></span>Austin: ${l.austinMin}–${redPeak}m (${l.austinMi} mi)</span>
+                </div>
+              ${buildHourlyTrafficSvg(l)}
+              <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:6px; font-size:0.74rem; color:var(--muted);">
+                <span><strong style="color:#93c5fd;">Blue:</strong> 2745 Dallas Pkwy, Plano 75093 (Seth &amp; Davis)</span>
+                <span><strong style="color:#fca5a5;">Red:</strong> 3333 Miller Park S, Garland 75042 (Austin)</span>
+              </div>
+              </div>
+            </section>
+
+            <section class="card-box cc ${isOpen('street',true) ? '' : 'collapsed'}" id="card-street">
+              <button class="cc-head" onclick="toggleCard('street', true)"><span class="cc-title">📍 Street View — the Neighborhood</span><span class="cc-sum"></span><span class="cc-chev">▾</span></button>
+              <div class="cc-body card-pad">
               <iframe class="sv-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen
                 src="https://maps.google.com/maps?q=&layer=c&cbll=${l.lat},${l.lon}&cbp=11,0,0,0,0&output=svembed"></iframe>
               <div class="sv-links">
@@ -1179,12 +1215,13 @@
                 <a class="link-pill" target="_blank" rel="noopener" href="https://earth.google.com/web/@${l.lat},${l.lon},200a,600d,35y,0h,60t,0r">Google Earth 3D ↗</a>
                 <a class="link-pill" target="_blank" rel="noopener" href="https://www.google.com/maps/@${l.lat},${l.lon},17z/data=!3m1!1e3">Satellite ↗</a>
               </div>
+              </div>
             </section>
           </div>
-
-          <!-- RIGHT COLUMN: Info + Cost Split + Toggleable Variables + Recheck -->
           <div class="col-stack">
-            <section class="card-box card-pad">
+            <section class="card-box cc ${isOpen('info',true) ? '' : 'collapsed'}" id="card-info">
+              <button class="cc-head" onclick="toggleCard('info', true)"><span class="cc-title">🏠 Overview</span><span class="cc-sum">${fmt(l.rent)}/mo · ${l.sqft.toLocaleString()} sf</span><span class="cc-chev">▾</span></button>
+              <div class="cc-body card-pad">
               <h1 class="house-title">${l.address}</h1>
               <div class="house-sub">${l.city}, TX ${l.zip} · ${l.neighborhood} · ${l.isd}</div>
               <div class="specs-row">
@@ -1197,14 +1234,12 @@
                 <span class="spec-chip">Lawn: ${l.lawn === 'likely' ? 'likely HOA-maintained (verify)' : 'we handle it'}</span>
               </div>
               <p class="highlights">${l.highlights}</p>
+              </div>
             </section>
 
-            <section class="card-box card-pad">
-              <div class="cost-header"><span class="cost-label">Nearby Essentials</span><span style="font-size:0.7rem;color:var(--muted);">straight-line miles · click to pin</span></div>
-              ${poiListHtml(l)}
-            </section>
-
-            <section class="card-box card-pad">
+            <section class="card-box cc ${isOpen('monthly',true) ? '' : 'collapsed'}" id="card-monthly">
+              <button class="cc-head" onclick="toggleCard('monthly', true)"><span class="cc-title">💵 Monthly Cost Per Person</span><span class="cc-sum">${fmt(c.allIn)}/mo · S ${fmt(c.sethTotal)} · D ${fmt(c.davisTotal)} · A ${fmt(c.austinTotal)}</span><span class="cc-chev">▾</span></button>
+              <div class="cc-body card-pad">
               <div class="cost-header">
                 <span class="cost-label">Estimated All-In Monthly</span>
                 <span class="cost-total">${fmt(c.allIn)}/mo</span>
@@ -1228,7 +1263,8 @@
                   <div class="rm-sub">${fmt(c.austinRent)} + ${fmt(c.sharedEach)}</div>
                 </div>
               </div>
-
+              <details class="vars-details" ${isOpen('v-monthly',false) ? 'open' : ''} ontoggle="setOpen('v-monthly', this.open)">
+                <summary>⚙ Adjust monthly variables &amp; rent split</summary>
               <div class="vars-mini">
                 <div class="vars-mini-head">
                   <span>Toggleable Variables (Shared ÷ 3)</span>
@@ -1283,9 +1319,13 @@
                   </div>
                 </div>
               </div>
+              </details>
+              </div>
             </section>
 
-            <section class="card-box card-pad">
+            <section class="card-box cc ${isOpen('movein',true) ? '' : 'collapsed'}" id="card-movein">
+              <button class="cc-head" onclick="toggleCard('movein', true)"><span class="cc-title">📦 Move-In Cash</span><span class="cc-sum">${fmt(c.moveTotal)} · S ${fmt(c.moveSeth)} · D ${fmt(c.moveDavis)} · A ${fmt(c.moveAustin)}</span><span class="cc-chev">▾</span></button>
+              <div class="cc-body card-pad">
               <div class="cost-header">
                 <span class="cost-label">Estimated Move-In Cash (Running Total)</span>
                 <span class="cost-total" style="color:var(--amber);">${fmt(c.moveTotal)}</span>
@@ -1303,6 +1343,8 @@
                 <div class="rm-card davis"><div class="rm-name">Davis</div><div class="rm-amt">${fmt(c.moveDavis)}</div><div class="rm-sub">${fmt(c.davisRent)} rent + ${fmt(c.moveDavis - c.davisRent)}</div></div>
                 <div class="rm-card austin"><div class="rm-name">Austin</div><div class="rm-amt">${fmt(c.moveAustin)}</div><div class="rm-sub">${fmt(c.austinRent)} rent + ${fmt(c.moveAustin - c.austinRent)}</div></div>
               </div>
+              <details class="vars-details" ${isOpen('v-move',false) ? 'open' : ''} ontoggle="setOpen('v-move', this.open)">
+                <summary>⚙ Adjust move-in variables</summary>
               <div class="vars-mini">
                 <div class="vars-mini-head">
                   <span>Move-In Variables (everything but rent ÷ 3)</span>
@@ -1346,9 +1388,13 @@
                   </div>
                 </div>
               </div>
+              </details>
+              </div>
             </section>
 
-            <section class="card-box card-pad">
+            <section class="card-box cc ${isOpen('status',true) ? '' : 'collapsed'}" id="card-status">
+              <button class="cc-head" onclick="toggleCard('status', true)"><span class="cc-title">✅ Availability &amp; Notes</span><span class="cc-sum">${STATUS_LABEL[st] || ""}</span><span class="cc-chev">▾</span></button>
+              <div class="cc-body card-pad">
               <div class="recheck-row">
                 <div class="links-row">
                   ${(l.links || []).map(lk => `<a class="link-pill" href="${lk.url}" target="_blank" rel="noopener">Recheck ${lk.label} ↗</a>`).join('')}
@@ -1363,6 +1409,14 @@
               </div>
               ${checkedAt ? `<div style="font-size:0.71rem; color:var(--muted); margin-top:6px;">Last checked: ${checkedAt}</div>` : ``}
               <input class="note-input" type="text" placeholder="Add tour notes, landlord phone, pet fee..." value="${note.replace(/"/g, '&quot;')}" onchange="setNote(this.value)" />
+              </div>
+            </section>
+
+            <section class="card-box cc ${isOpen('nearby',true) ? '' : 'collapsed'}" id="card-nearby">
+              <button class="cc-head" onclick="toggleCard('nearby', true)"><span class="cc-title">🛒 Nearby Essentials</span><span class="cc-sum">straight-line miles · click to pin</span><span class="cc-chev">▾</span></button>
+              <div class="cc-body card-pad">
+              ${poiListHtml(l)}
+              </div>
             </section>
           </div>
         </div>
