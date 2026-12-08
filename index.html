@@ -238,6 +238,23 @@
     @media (max-width: 600px) { .cc-sum { display: none; } }
     @media print { .cc .cc-body { display: block !important; } .cc-tools, .cc-chev { display: none !important; } }
 
+
+    .poi-pin span { display:flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; background:#0b1220; border:2px solid; font-size:12px; line-height:1; box-shadow:0 1px 4px rgba(0,0,0,.6); }
+    /* Photos / Street View toggle */
+    .media-tabs { display:flex; align-items:center; gap:6px; padding:8px 10px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+    .media-tabs button { all:unset; cursor:pointer; padding:5px 12px; border-radius:999px; font-size:0.8rem; font-weight:700; color:var(--muted); border:1px solid var(--border); }
+    .media-tabs button.on { background:var(--accent); color:#04121f; border-color:var(--accent); }
+    .media-tabs button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .media-links { margin-left:auto; display:flex; gap:10px; font-size:0.74rem; }
+    .media-links a { color:var(--muted); text-decoration:none; }
+    .media-links a:hover { color:var(--accent); }
+    .sv-stage { width:100%; height:100%; border:0; display:block; }
+    /* Map · Nearby · Commute side by side */
+    .area-grid { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,0.8fr) minmax(0,1.1fr); gap:16px; margin-top:18px; align-items:start; }
+    .area-grid #houseMap { height: 400px; }
+    .nearby-body { max-height: 470px; overflow-y: auto; }
+    @media (max-width: 1280px) { .area-grid { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); } .area-grid #card-traffic { grid-column: 1 / -1; } }
+    @media (max-width: 760px) { .area-grid { grid-template-columns:1fr; } .media-links { margin-left:0; width:100%; } }
     /* Photo Gallery (scrollable right on the page) */
     .gallery-stage {
       position: relative;
@@ -829,7 +846,7 @@
         // Move-in (deposit = 1 month rent)
         depositOn: true, depositSplit: "three",
         hookElecOn: true, hookWaterOn: true, hookGasOn: true, hookNetOn: true,
-        moveOn: true, appOn: true, adminOn: true, petOn: false,
+        moveOn: false, appOn: true, adminOn: true, petOn: false,
         rateHookElec: 150, rateHookWater: 100, rateHookGas: 50, rateHookNet: 100,
         rateMove: 1200, rateApp: 150, rateAdmin: 150, ratePet: 300
       }
@@ -842,10 +859,13 @@
         if (parsed.vars) saved.vars = Object.assign(saved.vars, parsed.vars);
       }
     } catch (e) {}
+    if (!saved.mig5) { saved.vars.moveOn = false; saved.mig5 = true; }
     function persist() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (e) {} }
 
     let currentHouseIdx = 0;
     let photoIdxMap = {};
+    let mediaMode = "photos";
+    function setMedia(m) { mediaMode = m; render(); }
     let lbOpen = false;
 
     function fmt(n) { return "$" + Math.round(n).toLocaleString(); }
@@ -862,13 +882,13 @@
       return "HOA: ask";
     }
     const POI_CATS = {
-      grocery: { label: "Grocery", color: "#22c55e", icon: "🛒" },
+      grocery: { label: "Grocery", color: "#22c55e", icon: "🍎" },
       gas:     { label: "Gas", color: "#f59e0b", icon: "⛽" },
-      food:    { label: "Restaurants", color: "#f97316", icon: "🍽" },
+      food:    { label: "Restaurants", color: "#f97316", icon: "🍔" },
       bar:     { label: "Bars", color: "#ec4899", icon: "🍺" },
-      gym:     { label: "Gyms", color: "#06b6d4", icon: "🏋" },
+      gym:     { label: "Gyms", color: "#06b6d4", icon: "🏋️" },
       smoke:   { label: "Smoke / Vape", color: "#a855f7", icon: "💨" },
-      highway: { label: "Highway Access", color: "#e2e8f0", icon: "🛣" }
+      highway: { label: "Highway Access", color: "#e2e8f0", icon: "🛣️" }
     };
     let poiMarkers = {};
     function focusPoi(key) {
@@ -891,7 +911,7 @@
     const STATUS_LABEL = { unchecked: "⏳ Needs recheck", available: "✅ Available", pending: "⚠ Pending", offmarket: "❌ Off-market" };
     function isOpen(id, def) { const c = saved.collapsed || {}; return (id in c) ? !c[id] : def; }
     function setOpen(id, open) { saved.collapsed = saved.collapsed || {}; saved.collapsed[id] = !open; persist(); }
-    const CARD_IDS = ["map","traffic","street","info","monthly","movein","status","nearby"];
+    const CARD_IDS = ["map","traffic","info","monthly","movein","status","nearby"];
     function refreshMap() { if (leafletMap) setTimeout(() => { leafletMap.invalidateSize(); if (window._mapBounds) leafletMap.fitBounds(window._mapBounds, { padding: [24, 24] }); }, 60); }
     function toggleCard(id, def) {
       const el = document.getElementById("card-" + id); if (!el) return;
@@ -936,13 +956,13 @@
         const grp = L.layerGroup();
         p[k].forEach((x, i) => {
           const gm2 = `https://www.google.com/maps/dir/?api=1&origin=${l.lat},${l.lon}&destination=${x.lat},${x.lon}&travelmode=driving`;
-          const m = L.circleMarker([x.lat, x.lon], { radius: 7, color: "#0b1220", weight: 2, fillColor: POI_CATS[k].color, fillOpacity: 0.95 })
+          const m = L.marker([x.lat, x.lon], { icon: L.divIcon({ className: "poi-pin", html: `<span style="border-color:${POI_CATS[k].color}">${POI_CATS[k].icon}</span>`, iconSize: [24, 24], iconAnchor: [12, 12], popupAnchor: [0, -10] }) })
             .bindPopup(`<b>${POI_CATS[k].icon} ${x.name}</b><br>${POI_CATS[k].label}${x.cuisine ? ' · ' + x.cuisine : ''} · ${x.mi.toFixed(1)} mi from house<br><a href="${gm2}" target="_blank">Directions ↗</a>`);
           m.addTo(grp);
           poiMarkers[k + i] = m;
         });
         grp.addTo(leafletMap);
-        overlays[`<span style="color:${POI_CATS[k].color}">●</span> ${POI_CATS[k].label}`] = grp;
+        overlays[`${POI_CATS[k].icon} ${POI_CATS[k].label}`] = grp;
       });
       if (Object.keys(overlays).length) L.control.layers(null, overlays, { collapsed: true }).addTo(leafletMap);
       window._mapBounds = L.latLngBounds([H, SETH, AUSTIN].concat(l.routeSeth || [], l.routeAustin || []));
@@ -1148,6 +1168,16 @@
         <div class="house-grid">
           <div class="col-stack">
             <section class="card-box">
+              <div class="media-tabs">
+                <button class="${mediaMode === 'photos' ? 'on' : ''}" onclick="setMedia('photos')">📷 Photos (${l.photos.length})</button>
+                <button class="${mediaMode === 'street' ? 'on' : ''}" onclick="setMedia('street')">📍 Street View</button>
+                <span class="media-links">
+                  <a target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${l.lat},${l.lon}">Full Street View ↗</a>
+                  <a target="_blank" rel="noopener" href="https://earth.google.com/web/@${l.lat},${l.lon},200a,600d,35y,0h,60t,0r">Earth 3D ↗</a>
+                  <a target="_blank" rel="noopener" href="https://www.google.com/maps/@${l.lat},${l.lon},17z/data=!3m1!1e3">Satellite ↗</a>
+                </span>
+              </div>
+              ${mediaMode === 'street' ? `<div class="gallery-stage"><iframe class="sv-stage" referrerpolicy="no-referrer-when-downgrade" allowfullscreen src="https://maps.google.com/maps?q=&layer=c&cbll=${l.lat},${l.lon}&cbp=11,0,0,0,0&output=svembed"></iframe></div>` : `
               <div class="gallery-stage">
                 <img id="mainPhoto" src="${l.photos[pIdx]}" alt="${l.address}" onclick="openLightbox()" />
                 <button class="g-arrow g-prev" onclick="stepPhoto(-1)" title="Previous photo">‹</button>
@@ -1170,53 +1200,30 @@
               <div class="thumb-strip" id="thumbStrip">
                 ${l.photos.map((u, ti) => `<img src="${u}" loading="lazy" class="${ti === pIdx ? 'active' : ''}" onclick="setPhoto(${ti})" />`).join('')}
               </div>
+              `}
             </section>
 
-            <section class="card-box cc ${isOpen('map',true) ? '' : 'collapsed'}" id="card-map">
-              <button class="cc-head" onclick="toggleCard('map', true)"><span class="cc-title">🗺 Route Map &amp; Nearby Pins</span><span class="cc-sum">S&amp;D ${l.sethMin}m · Austin ${l.austinMin}m</span><span class="cc-chev">▾</span></button>
+            <section class="card-box cc ${isOpen('status',true) ? '' : 'collapsed'}" id="card-status">
+              <button class="cc-head" onclick="toggleCard('status', true)"><span class="cc-title">✅ Availability &amp; Notes</span><span class="cc-sum">${STATUS_LABEL[st] || ""}</span><span class="cc-chev">▾</span></button>
               <div class="cc-body card-pad">
-                <div class="traffic-pills" style="margin-bottom:10px;">
-                  <span class="t-pill blue">Seth &amp; Davis: ${l.sethMi} mi · ${l.sethMin}m</span>
-                  <span class="t-pill red">Austin: ${l.austinMi} mi · ${l.austinMin}m</span>
+              <div class="recheck-row">
+                <div class="links-row">
+                  ${(l.links || []).map(lk => `<a class="link-pill" href="${lk.url}" target="_blank" rel="noopener">Recheck ${lk.label} ↗</a>`).join('')}
+                  <a class="link-pill" href="${zSearchUrl}" target="_blank" rel="noopener">Google ↗</a>
                 </div>
-              <div id="houseMap"></div>
-              <div class="map-legend">
-                <span><span style="color:#fbbf24;font-size:15px;">★</span> House</span>
-                <span><span class="dot" style="background:var(--blue);"></span> Seth &amp; Davis's work</span>
-                <span><span class="dot" style="background:var(--red);"></span> Austin's work</span>
-                ${Object.keys(POI_CATS).filter(k => (l.pois || {})[k] && l.pois[k].length).map(k => `<span><span class="dot" style="background:${POI_CATS[k].color};"></span> ${POI_CATS[k].label}</span>`).join('')}
-                <span>Click any pin, route, or place on the right</span>
+                <select class="status-select st-${st}" onchange="setStatus(this.value)">
+                  <option value="unchecked" ${st === 'unchecked' ? 'selected' : ''}>⏳ Needs Recheck</option>
+                  <option value="available" ${st === 'available' ? 'selected' : ''}>✅ Available</option>
+                  <option value="pending" ${st === 'pending' ? 'selected' : ''}>⚠ Pending</option>
+                  <option value="offmarket" ${st === 'offmarket' ? 'selected' : ''}>❌ Off-Market</option>
+                </select>
               </div>
-              </div>
-            </section>
-
-            <section class="card-box cc ${isOpen('traffic',true) ? '' : 'collapsed'}" id="card-traffic">
-              <button class="cc-head" onclick="toggleCard('traffic', true)"><span class="cc-title">🚗 Hourly Commute (6 AM – 10 PM)</span><span class="cc-sum">peak S&amp;D ${bluePeak}m · Austin ${redPeak}m</span><span class="cc-chev">▾</span></button>
-              <div class="cc-body card-pad">
-                <div class="traffic-pills">
-                  <span class="t-pill blue"><span class="dot" style="background:var(--blue);"></span>Seth &amp; Davis: ${l.sethMin}–${bluePeak}m (${l.sethMi} mi)</span>
-                  <span class="t-pill red"><span class="dot" style="background:var(--red);"></span>Austin: ${l.austinMin}–${redPeak}m (${l.austinMi} mi)</span>
-                </div>
-              ${buildHourlyTrafficSvg(l)}
-              <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:6px; font-size:0.74rem; color:var(--muted);">
-                <span><strong style="color:#93c5fd;">Blue:</strong> 2745 Dallas Pkwy, Plano 75093 (Seth &amp; Davis)</span>
-                <span><strong style="color:#fca5a5;">Red:</strong> 3333 Miller Park S, Garland 75042 (Austin)</span>
-              </div>
+              ${checkedAt ? `<div style="font-size:0.71rem; color:var(--muted); margin-top:6px;">Last checked: ${checkedAt}</div>` : ``}
+              <input class="note-input" type="text" placeholder="Add tour notes, landlord phone, pet fee..." value="${note.replace(/"/g, '&quot;')}" onchange="setNote(this.value)" />
               </div>
             </section>
 
-            <section class="card-box cc ${isOpen('street',true) ? '' : 'collapsed'}" id="card-street">
-              <button class="cc-head" onclick="toggleCard('street', true)"><span class="cc-title">📍 Street View — the Neighborhood</span><span class="cc-sum"></span><span class="cc-chev">▾</span></button>
-              <div class="cc-body card-pad">
-              <iframe class="sv-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen
-                src="https://maps.google.com/maps?q=&layer=c&cbll=${l.lat},${l.lon}&cbp=11,0,0,0,0&output=svembed"></iframe>
-              <div class="sv-links">
-                <a class="link-pill" target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${l.lat},${l.lon}">Open full Street View ↗</a>
-                <a class="link-pill" target="_blank" rel="noopener" href="https://earth.google.com/web/@${l.lat},${l.lon},200a,600d,35y,0h,60t,0r">Google Earth 3D ↗</a>
-                <a class="link-pill" target="_blank" rel="noopener" href="https://www.google.com/maps/@${l.lat},${l.lon},17z/data=!3m1!1e3">Satellite ↗</a>
-              </div>
-              </div>
-            </section>
+
           </div>
           <div class="col-stack">
             <section class="card-box cc ${isOpen('info',true) ? '' : 'collapsed'}" id="card-info">
@@ -1392,33 +1399,42 @@
               </div>
             </section>
 
-            <section class="card-box cc ${isOpen('status',true) ? '' : 'collapsed'}" id="card-status">
-              <button class="cc-head" onclick="toggleCard('status', true)"><span class="cc-title">✅ Availability &amp; Notes</span><span class="cc-sum">${STATUS_LABEL[st] || ""}</span><span class="cc-chev">▾</span></button>
+          </div>
+        </div>
+        <div class="area-grid">
+            <section class="card-box cc ${isOpen('map',true) ? '' : 'collapsed'}" id="card-map">
+              <button class="cc-head" onclick="toggleCard('map', true)"><span class="cc-title">🗺 Route Map</span><span class="cc-sum">S&amp;D ${l.sethMin}m · Austin ${l.austinMin}m</span><span class="cc-chev">▾</span></button>
               <div class="cc-body card-pad">
-              <div class="recheck-row">
-                <div class="links-row">
-                  ${(l.links || []).map(lk => `<a class="link-pill" href="${lk.url}" target="_blank" rel="noopener">Recheck ${lk.label} ↗</a>`).join('')}
-                  <a class="link-pill" href="${zSearchUrl}" target="_blank" rel="noopener">Google ↗</a>
-                </div>
-                <select class="status-select st-${st}" onchange="setStatus(this.value)">
-                  <option value="unchecked" ${st === 'unchecked' ? 'selected' : ''}>⏳ Needs Recheck</option>
-                  <option value="available" ${st === 'available' ? 'selected' : ''}>✅ Available</option>
-                  <option value="pending" ${st === 'pending' ? 'selected' : ''}>⚠ Pending</option>
-                  <option value="offmarket" ${st === 'offmarket' ? 'selected' : ''}>❌ Off-Market</option>
-                </select>
+              <div id="houseMap"></div>
+              <div class="map-legend">
+                <span><span style="color:#fbbf24;font-size:15px;">★</span> House</span>
+                <span><span class="dot" style="background:var(--blue);"></span> Seth &amp; Davis's work</span>
+                <span><span class="dot" style="background:var(--red);"></span> Austin's work</span>
+                ${Object.keys(POI_CATS).filter(k => (l.pois || {})[k] && l.pois[k].length).map(k => `<span>${POI_CATS[k].icon} ${POI_CATS[k].label}</span>`).join('')}
+                <span>Click a pin, route, or place in the list</span>
               </div>
-              ${checkedAt ? `<div style="font-size:0.71rem; color:var(--muted); margin-top:6px;">Last checked: ${checkedAt}</div>` : ``}
-              <input class="note-input" type="text" placeholder="Add tour notes, landlord phone, pet fee..." value="${note.replace(/"/g, '&quot;')}" onchange="setNote(this.value)" />
               </div>
             </section>
-
             <section class="card-box cc ${isOpen('nearby',true) ? '' : 'collapsed'}" id="card-nearby">
-              <button class="cc-head" onclick="toggleCard('nearby', true)"><span class="cc-title">🛒 Nearby Essentials</span><span class="cc-sum">straight-line miles · click to pin</span><span class="cc-chev">▾</span></button>
-              <div class="cc-body card-pad">
+              <button class="cc-head" onclick="toggleCard('nearby', true)"><span class="cc-title">📌 Nearby Essentials</span><span class="cc-sum">miles · click to pin</span><span class="cc-chev">▾</span></button>
+              <div class="cc-body card-pad nearby-body">
               ${poiListHtml(l)}
               </div>
             </section>
-          </div>
+            <section class="card-box cc ${isOpen('traffic',true) ? '' : 'collapsed'}" id="card-traffic">
+              <button class="cc-head" onclick="toggleCard('traffic', true)"><span class="cc-title">🚗 Hourly Commute</span><span class="cc-sum">peak S&amp;D ${bluePeak}m · Austin ${redPeak}m</span><span class="cc-chev">▾</span></button>
+              <div class="cc-body card-pad">
+                <div class="traffic-pills">
+                  <span class="t-pill blue"><span class="dot" style="background:var(--blue);"></span>Seth &amp; Davis: ${l.sethMin}–${bluePeak}m (${l.sethMi} mi)</span>
+                  <span class="t-pill red"><span class="dot" style="background:var(--red);"></span>Austin: ${l.austinMin}–${redPeak}m (${l.austinMi} mi)</span>
+                </div>
+              ${buildHourlyTrafficSvg(l)}
+              <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:6px; font-size:0.74rem; color:var(--muted);">
+                <span><strong style="color:#93c5fd;">Blue:</strong> 2745 Dallas Pkwy, Plano 75093 (Seth &amp; Davis)</span>
+                <span><strong style="color:#fca5a5;">Red:</strong> 3333 Miller Park S, Garland 75042 (Austin)</span>
+              </div>
+              </div>
+            </section>
         </div>
       `;
 
