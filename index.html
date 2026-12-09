@@ -39,7 +39,7 @@
     .ribbon {
       position: sticky;
       top: 0;
-      z-index: 100;
+      z-index: 2000;
       background: rgba(11, 18, 34, 0.94);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
@@ -294,7 +294,7 @@
     .poi-grid { columns:3 170px; column-gap:14px; }
     .poi-grid .poi-cat { break-inside:avoid; margin-bottom:6px; }
     .poi-grid .poi-item { font-size:0.74rem; padding:2px 6px; }
-    .vars-panel { position:fixed; top:var(--rib-h,112px); right:0; bottom:0; width:min(420px,100vw); background:var(--surface); border-left:1px solid var(--border); padding:12px 14px; overflow:auto; z-index:90; transform:translateX(100%); transition:transform .18s; box-shadow:-8px 0 24px rgba(0,0,0,.4); }
+    .vars-panel { position:fixed; top:var(--rib-h,112px); right:0; bottom:0; width:min(420px,100vw); background:var(--surface); border-left:1px solid var(--border); padding:12px 14px; overflow:auto; z-index:1900; transform:translateX(100%); transition:transform .18s; box-shadow:-8px 0 24px rgba(0,0,0,.4); }
     .vars-panel.open { transform:none; }
     .vp-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
     /* Landing map */
@@ -322,6 +322,27 @@
       .home-list { border-left:0; }
     }
     @media (max-width: 600px) { .cost-two { grid-template-columns:1fr; } .media-links { display:none; } }
+
+    .hl-acts { display:flex; gap:4px; justify-content:flex-end; margin-top:4px; }
+    .ib { all:unset; cursor:pointer; font-size:0.78rem; padding:2px 7px; border-radius:6px; border:1px solid var(--line); color:var(--muted); }
+    .ib.on { color:#fbbf24; border-color:rgba(251,191,36,.5); background:rgba(251,191,36,.1); }
+    .ib:hover { color:#e2e8f0; }
+    .ib:focus-visible { outline:2px solid var(--accent); }
+    .cmp-tools { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; padding:12px 16px; border-bottom:1px solid var(--line); }
+    .cmp-tools .btn { padding:4px 10px; font-size:0.76rem; }
+    .cmp-empty { padding:40px 16px; color:var(--muted); text-align:center; }
+    .cmp-wrap { overflow:auto; max-height:calc(100vh - var(--rib-h,112px) - 90px); }
+    .cmp { border-collapse:separate; border-spacing:0; font-size:0.8rem; font-variant-numeric:tabular-nums; min-width:100%; }
+    .cmp th, .cmp td { padding:6px 12px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; }
+    .cmp td:first-child, .cmp th:first-child { position:sticky; left:0; background:var(--bg,#080d18); z-index:1; color:var(--muted); font-weight:700; }
+    .cmp thead th { position:sticky; top:0; background:var(--bg,#080d18); z-index:2; vertical-align:top; min-width:170px; }
+    .cmp thead th:first-child { z-index:3; }
+    .cmp thead img { width:170px; height:100px; object-fit:cover; border-radius:6px; cursor:pointer; display:block; margin-bottom:4px; }
+    .cmp-addr { font-weight:800; cursor:pointer; color:#e2e8f0; } .cmp-addr:hover { color:var(--accent); }
+    .cmp-acts { display:flex; gap:4px; margin-top:4px; }
+    .cmp tr.sec td { color:var(--accent) !important; font-size:0.7rem; text-transform:uppercase; letter-spacing:.06em; font-weight:800; padding-top:12px; border-bottom:1px solid var(--line); }
+    .cmp td.best { color:#34d399; font-weight:800; }
+    .cmp-note { font-size:0.72rem; color:var(--muted); padding:8px 16px; }
     /* Photos / Street View toggle */
     .media-tabs { display:flex; align-items:center; gap:6px; padding:8px 10px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
     .media-tabs button { all:unset; cursor:pointer; padding:5px 12px; border-radius:999px; font-size:0.8rem; font-weight:700; color:var(--muted); border:1px solid var(--border); }
@@ -788,6 +809,8 @@
     <div class="ribbon-right">
       <span class="movein-chip" id="moveChip" title="Estimated move-in cash for this house">Move-In: —</span>
       <button class="btn btn-star" id="btnStarHouse">★ Shortlist</button>
+      <button class="btn" id="btnCmpHouse" onclick="toggleCompareCurrent()">＋ Compare</button>
+      <button class="btn" id="btnCompareView" onclick="showCompare()">⚖ Compare (0)</button>
       <button class="btn btn-primary" onclick="window.print()">🖨 Print / PDF</button>
     </div>
   </nav>
@@ -917,7 +940,7 @@
 
     const STORAGE_KEY = "dfw_onepage_rentals_v2";
     let saved = {
-      statuses: {}, notes: {}, shortlist: {}, checkedAt: {},
+      statuses: {}, notes: {}, shortlist: {}, checkedAt: {}, compare: {},
       vars: {
         pctS: 40, pctD: 30, pctA: 30,
         scaleSqft: true,
@@ -1072,14 +1095,15 @@
         <div class="home">
           <div id="homeMap"></div>
           <div class="home-list">
-            <div class="hl-head">All houses <span class="muted">· sorted by ${document.getElementById("sortBy").selectedOptions[0].text}</span></div>
+            <div class="hl-head">All houses <span class="muted">· sorted by ${document.getElementById("sortBy").selectedOptions[0].text} · ☆ shortlist · ⚖ compare</span></div>
             ${filtered.map((l, i) => { const c = calcCosts(l); return `
               <div class="hl-row" onmouseenter="hoverHouse(${i}, true)" onmouseleave="hoverHouse(${i}, false)" onclick="goHouse(${i})">
                 <img src="${l.photos[0]}" loading="lazy" alt="" />
                 <div class="hl-mid"><div class="hl-addr">#${i + 1} ${l.address}${saved.shortlist[l.address] ? ' ★' : ''}</div>
                   <div class="hl-sub">${l.city} · ${l.beds || 4}bd/${l.baths}ba · ${l.sqft.toLocaleString()} sf</div>
                   <div class="hl-sub"><span class="b">S&amp;D ${l.sethMin}m</span> · <span class="r">Austin ${l.austinMin}m</span></div></div>
-                <div class="hl-price"><div>${fmt(l.rent)}</div><div class="muted">${fmt(c.allIn)} all-in</div></div>
+                <div class="hl-price"><div>${fmt(l.rent)}</div><div class="muted">${fmt(c.allIn)} all-in</div>
+                  <div class="hl-acts"><button class="ib ${saved.shortlist[l.address] ? 'on' : ''}" title="Shortlist" onclick="event.stopPropagation(); toggleStar('${l.address}')">${saved.shortlist[l.address] ? '★' : '☆'}</button><button class="ib ${saved.compare[l.address] ? 'on' : ''}" title="Add to compare" onclick="event.stopPropagation(); toggleCompare('${l.address}')">⚖</button></div></div>
               </div>`; }).join('')}
           </div>
         </div>`;
@@ -1103,6 +1127,84 @@
       homeMap.fitBounds(L.latLngBounds(filtered.map(l => [l.lat, l.lon]).concat([SETH, AUSTIN])), { padding: [30, 30] });
     }
     function hoverHouse(i, on) { const m = homeMarkers[i]; if (!m) return; on ? m.openTooltip() : m.closeTooltip(); const el = m.getElement(); if (el) el.classList.toggle("hot", on); }
+
+    // ---- Shortlist + compare ----
+    function toggleStar(addr) { saved.shortlist[addr] = !saved.shortlist[addr]; persist(); render(); }
+    function toggleCompare(addr) { saved.compare = saved.compare || {}; if (saved.compare[addr]) delete saved.compare[addr]; else saved.compare[addr] = true; persist(); render(); }
+    function toggleCompareCurrent() { const l = getFiltered()[currentHouseIdx]; if (l && view === "house") toggleCompare(l.address); }
+    function showCompare() { view = "compare"; render(); window.scrollTo({ top: 0 }); }
+    function compareShortlist() { saved.compare = {}; Object.keys(saved.shortlist).filter(a => saved.shortlist[a]).forEach(a => saved.compare[a] = true); persist(); render(); }
+    function clearCompare() { saved.compare = {}; persist(); render(); }
+    function openAddr(addr) {
+      let f = getFiltered(); let i = f.findIndex(x => x.address === addr);
+      if (i < 0) { document.querySelectorAll("#filterDrawer select, #filterDrawer input[type=checkbox]").forEach(el => { if (el.tagName === "SELECT" && el.id !== "sortBy") el.selectedIndex = 0; }); document.getElementById("searchBox").value = ""; document.getElementById("chkHideOffMarket").checked = false; f = getFiltered(); i = f.findIndex(x => x.address === addr); }
+      if (i >= 0) goHouse(i);
+    }
+    function updateRibbonCmp(filtered) {
+      const n = Object.keys(saved.compare || {}).length;
+      const b = document.getElementById("btnCompareView"); b.textContent = `⚖ Compare (${n})`; b.classList.toggle("active", view === "compare");
+      const l = filtered[currentHouseIdx]; const hb = document.getElementById("btnCmpHouse");
+      hb.style.display = view === "house" ? "" : "none";
+      if (l) { const on = !!(saved.compare || {})[l.address]; hb.textContent = on ? "✓ In Compare" : "＋ Compare"; hb.classList.toggle("active", on); }
+      document.getElementById("btnStarHouse").style.display = view === "house" ? "" : "none";
+    }
+    function renderCompare() {
+      const stage = document.getElementById("houseStage");
+      document.getElementById("dotStrip").innerHTML = "";
+      if (leafletMap) { leafletMap.remove(); leafletMap = null; }
+      if (homeMap) { homeMap.remove(); homeMap = null; }
+      const list = LISTINGS.filter(l => (saved.compare || {})[l.address]);
+      document.getElementById("moveChip").textContent = `Comparing ${list.length} house${list.length === 1 ? '' : 's'}`;
+      const nStar = Object.values(saved.shortlist).filter(Boolean).length;
+      const tools = `<div class="cmp-tools"><strong>Compare</strong><span class="muted">Add houses with ⚖ on the map list or “＋ Compare” on a house page.</span>
+        <button class="btn" onclick="compareShortlist()" ${nStar ? '' : 'disabled'}>⚖ Compare my shortlist (${nStar})</button>
+        <button class="btn" onclick="clearCompare()" ${list.length ? '' : 'disabled'}>Clear</button></div>`;
+      if (!list.length) { stage.innerHTML = tools + `<div class="cmp-empty">Nothing to compare yet.</div>`; return; }
+      const C = list.map(l => calcCosts(l));
+      const near = (l, k) => { const x = ((l.pois || {})[k] || [])[0]; return x ? { v: x.mi, txt: `${x.name} · ${x.mi.toFixed(1)} mi` } : { v: null, txt: '—' }; };
+      const appl = st => st === 'yes' ? '✓' : (st === 'no' ? '✗' : (st === 'hookups' ? 'hookups' : 'ask'));
+      // rows: [label, values[], better ('min'|'max'|null), formatter]
+      const rows = [
+        ['section', 'Money'],
+        ['Rent', list.map(l => l.rent), 'min', fmt],
+        ['All-in monthly', C.map(c => c.allIn), 'min', fmt],
+        ['Seth / month', C.map(c => c.sethTotal), 'min', fmt],
+        ['Davis / month', C.map(c => c.davisTotal), 'min', fmt],
+        ['Austin / month', C.map(c => c.austinTotal), 'min', fmt],
+        ['Move-in total', C.map(c => c.moveTotal), 'min', fmt],
+        ['Seth move-in', C.map(c => c.moveSeth), 'min', fmt],
+        ['Davis move-in', C.map(c => c.moveDavis), 'min', fmt],
+        ['Austin move-in', C.map(c => c.moveAustin), 'min', fmt],
+        ['$ / sq ft', list.map(l => +(l.rent / l.sqft).toFixed(2)), 'min', x => '$' + x.toFixed(2)],
+        ['section', 'Commute'],
+        ['S&D off-peak', list.map(l => l.sethMin), 'min', x => x + ' min'],
+        ['S&D rush hour', list.map(l => Math.round(l.sethMin * 1.5)), 'min', x => x + ' min'],
+        ['Austin off-peak', list.map(l => l.austinMin), 'min', x => x + ' min'],
+        ['Austin rush hour', list.map(l => Math.round(l.austinMin * 1.46)), 'min', x => x + ' min'],
+        ['Commute gap', list.map(l => l.diffMin), 'min', x => x + ' min'],
+        ['section', 'House'],
+        ['Sq ft', list.map(l => l.sqft), 'max', x => x.toLocaleString()],
+        ['Beds / baths', list.map(l => `${l.beds || 4} / ${l.baths}`), null, x => x],
+        ['Type', list.map(l => l.type), null, x => x],
+        ['HOA', list.map(l => hoaText(l).replace(/^HOA:\s*/i, '')), null, x => x],
+        ['Lawn', list.map(l => l.lawn === 'likely' ? 'likely HOA' : 'we handle'), null, x => x],
+        ['Washer / dryer / fridge', list.map(l => `${appl(l.washer)} / ${appl(l.dryer)} / ${appl(l.fridge)}`), null, x => x],
+        ['Status', list.map(l => STATUS_LABEL[saved.statuses[l.address] || 'unchecked']), null, x => x],
+        ['section', 'Closest nearby'],
+      ].concat(['grocery', 'gym', 'gas', 'food', 'bar', 'smoke', 'highway'].map(k => [`${POI_CATS[k].icon} ${POI_CATS[k].label}`, list.map(l => near(l, k)), 'min-poi', x => x.txt]));
+      const body = rows.map(r => {
+        if (r[0] === 'section') return `<tr class="sec"><td colspan="${list.length + 1}">${r[1]}</td></tr>`;
+        const [label, vals, better, f] = r;
+        let best = null;
+        if (better === 'min' || better === 'max') { const nums = vals.filter(v => typeof v === 'number'); if (nums.length > 1 && new Set(nums).size > 1) best = better === 'min' ? Math.min(...nums) : Math.max(...nums); }
+        if (better === 'min-poi') { const nums = vals.map(v => v.v).filter(v => v != null); if (nums.length > 1 && new Set(nums).size > 1) best = Math.min(...nums); }
+        return `<tr><td>${label}</td>${vals.map(v => { const raw = better === 'min-poi' ? v.v : v; return `<td class="${best !== null && raw === best ? 'best' : ''}">${f(v)}</td>`; }).join('')}</tr>`;
+      }).join('');
+      const head = `<tr><th></th>${list.map(l => `<th><img src="${l.photos[0]}" alt="" onclick="openAddr('${l.address}')" />
+          <div class="cmp-addr" onclick="openAddr('${l.address}')">${l.address}</div><div class="muted">${l.city}</div>
+          <div class="cmp-acts"><button class="ib ${saved.shortlist[l.address] ? 'on' : ''}" onclick="toggleStar('${l.address}')" title="Shortlist">${saved.shortlist[l.address] ? '★' : '☆'}</button><button class="ib" onclick="openAddr('${l.address}')">Open</button><button class="ib" onclick="toggleCompare('${l.address}')" title="Remove">✕</button></div></th>`).join('')}</tr>`;
+      stage.innerHTML = tools + `<div class="cmp-wrap"><table class="cmp"><thead>${head}</thead><tbody>${body}</tbody></table></div><div class="cmp-note">Green = best in that row.</div>`;
+    }
     let leafletMap = null;
     function drawMap(l) {
       const el = document.getElementById("houseMap");
@@ -1322,6 +1424,8 @@
       }
 
       setRibbonH();
+      updateRibbonCmp(filtered);
+      if (view === "compare") { renderCompare(); return; }
       if (view === "home") { renderHome(filtered); return; }
       const l = filtered[currentHouseIdx];
       const v = saved.vars;
