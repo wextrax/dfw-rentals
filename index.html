@@ -244,6 +244,84 @@
     .poi-pin span { transition: transform .12s; }
     .poi-tip { background:#0b1220; color:#e2e8f0; border:1px solid #334155; font-size:12px; }
     .poi-tip::before { border-top-color:#334155 !important; }
+
+    /* ===== Four-quadrant one-screen layout ===== */
+    :root { --line: rgba(148,163,184,0.16); }
+    .page-wrap { max-width: 1900px; padding: 0 0 18px; }
+    .quad { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); grid-template-rows:minmax(0,1fr) minmax(0,1fr); height:calc(100vh - var(--rib-h, 112px)); min-height:660px; }
+    .q { min-width:0; min-height:0; overflow:auto; padding:10px 14px; display:flex; flex-direction:column; gap:8px; }
+    .q-photo { padding:0; gap:0; border-right:1px solid var(--line); border-bottom:1px solid var(--line); overflow:hidden; }
+    .q-map { border-bottom:1px solid var(--line); }
+    .q-info { border-right:1px solid var(--line); }
+    .q-photo .gallery-stage { flex:1; height:auto; min-height:0; }
+    .q-photo .thumb-strip { padding:5px 8px; flex:none; }
+    .q-photo .thumb-strip img { width:58px; height:40px; }
+    .q-sv { flex:1; width:100%; border:0; display:block; min-height:0; }
+    .q-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex:none; }
+    .q-title { font-weight:800; font-size:0.86rem; text-transform:uppercase; letter-spacing:.05em; color:#cbd5e1; margin-right:4px; }
+    .q-note { font-size:0.72rem; color:var(--muted); }
+    .q-map #houseMap { flex:1; height:auto; min-height:220px; border-radius:8px; }
+    .map-toggles { display:flex; flex-wrap:wrap; gap:4px; }
+    .mt { all:unset; cursor:pointer; font-size:0.72rem; font-weight:700; padding:3px 8px; border-radius:999px; border:1px solid var(--line); color:var(--muted); display:inline-flex; align-items:center; gap:4px; opacity:.55; }
+    .mt.on { opacity:1; color:#e2e8f0; border-color:rgba(148,163,184,.45); background:rgba(148,163,184,.10); }
+    .mt:focus-visible { outline:2px solid var(--accent); }
+    .mt .dot { width:8px; height:8px; border-radius:50%; display:inline-block; }
+    .ov-top { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+    .ov-title { margin:0; font-size:1.25rem; font-weight:800; line-height:1.2; }
+    .ov-sub { font-size:0.76rem; color:var(--muted); }
+    .ov-top .status-select { flex:none; }
+    .ov-chips { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:0.76rem; color:#cbd5e1; }
+    .ov-chips span + span::before { content:""; }
+    .ov-chips .b, .hl-sub .b, .hm-tip .b { color:#93c5fd; } .ov-chips .r, .hl-sub .r, .hm-tip .r { color:#fca5a5; }
+    .ov-hl { font-size:0.74rem; color:var(--muted); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .cost-two { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .ct { width:100%; border-collapse:collapse; font-size:0.74rem; font-variant-numeric:tabular-nums; }
+    .ct th { text-align:right; font-size:0.66rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-weight:700; padding:3px 4px; border-bottom:1px solid var(--line); }
+    .ct th:first-child { text-align:left; color:#34d399; }
+    .ct.mv th:first-child { color:var(--amber); }
+    .ct td { text-align:right; padding:3px 4px; border-bottom:1px solid rgba(148,163,184,.07); white-space:nowrap; }
+    .ct td:first-child { text-align:left; color:#cbd5e1; white-space:normal; }
+    .ct td.t { color:var(--muted); }
+    .ct .muted, .muted { color:var(--muted); font-size:0.9em; }
+    .ct tr.tot td { font-weight:800; font-size:0.86rem; color:#34d399; border-bottom:0; padding-top:5px; }
+    .ct.mv tr.tot td { color:var(--amber); }
+    .ov-foot { display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; font-size:0.74rem; }
+    .ov-foot a { color:var(--muted); text-decoration:none; } .ov-foot a:hover { color:var(--accent); }
+    .ov-foot .btn { padding:4px 10px; font-size:0.74rem; }
+    .q-info .note-input { margin-top:0; }
+    .q-chart { flex:none; }
+    .q-chart svg { max-height:160px; }
+    .poi-grid { columns:3 170px; column-gap:14px; }
+    .poi-grid .poi-cat { break-inside:avoid; margin-bottom:6px; }
+    .poi-grid .poi-item { font-size:0.74rem; padding:2px 6px; }
+    .vars-panel { position:fixed; top:var(--rib-h,112px); right:0; bottom:0; width:min(420px,100vw); background:var(--surface); border-left:1px solid var(--border); padding:12px 14px; overflow:auto; z-index:90; transform:translateX(100%); transition:transform .18s; box-shadow:-8px 0 24px rgba(0,0,0,.4); }
+    .vars-panel.open { transform:none; }
+    .vp-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+    /* Landing map */
+    .home { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr); height:calc(100vh - var(--rib-h,112px)); min-height:560px; }
+    #homeMap { height:100%; background:#0b1220; }
+    .home-list { overflow:auto; border-left:1px solid var(--line); }
+    .hl-head { padding:10px 14px; font-weight:800; font-size:0.86rem; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--bg, #080d18); z-index:2; }
+    .hl-row { display:grid; grid-template-columns:72px minmax(0,1fr) auto; gap:10px; padding:8px 14px; border-bottom:1px solid var(--line); cursor:pointer; align-items:center; }
+    .hl-row:hover { background:rgba(56,189,248,.07); }
+    .hl-row img { width:72px; height:50px; object-fit:cover; border-radius:6px; }
+    .hl-addr { font-weight:700; font-size:0.84rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .hl-sub { font-size:0.72rem; color:var(--muted); }
+    .hl-price { text-align:right; font-weight:800; font-size:0.9rem; } .hl-price .muted { font-weight:600; font-size:0.72rem; }
+    .hm-pin span { display:flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:50%; background:#fbbf24; color:#111; font-weight:800; font-size:12px; border:2px solid #0b1220; box-shadow:0 1px 5px rgba(0,0,0,.6); transition:transform .12s; }
+    .hm-pin span.star { background:#34d399; }
+    .hm-pin.hot span { transform:scale(1.35); }
+    .hm-tip { font-size:12px; line-height:1.45; } .hm-tip img { display:block; width:220px; height:120px; object-fit:cover; border-radius:6px; margin-bottom:5px; }
+    @media (max-width: 1100px) {
+      .quad, .home { grid-template-columns:1fr; grid-template-rows:none; height:auto; min-height:0; }
+      .q { overflow:visible; border-right:0 !important; border-bottom:1px solid var(--line); }
+      .q-photo .gallery-stage { flex:none; height:300px; }
+      .q-sv { flex:none; height:300px; }
+      .q-map #houseMap { flex:none; height:340px; }
+      #homeMap { height:55vh; }
+      .home-list { border-left:0; }
+    }
+    @media (max-width: 600px) { .cost-two { grid-template-columns:1fr; } .media-links { display:none; } }
     /* Photos / Street View toggle */
     .media-tabs { display:flex; align-items:center; gap:6px; padding:8px 10px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
     .media-tabs button { all:unset; cursor:pointer; padding:5px 12px; border-radius:999px; font-size:0.8rem; font-weight:700; color:var(--muted); border:1px solid var(--border); }
@@ -696,6 +774,7 @@
   <nav class="ribbon">
     <div class="ribbon-left">
       <div class="brand">DFW Midpoint <span>Rentals</span> <span style="color:var(--muted);font-weight:600;font-size:0.72rem;">· live pull Dec 7</span></div>
+      <button class="btn" onclick="showHome()">🗺 All Houses</button>
       <button class="btn" id="btnToggleFilters">⚙ Filters &amp; Sort</button>
     </div>
 
@@ -897,8 +976,8 @@
     let poiMarkers = {};
     function hoverPoi(key, on) { const m = poiMarkers[key]; if (!m || !leafletMap) return; on ? m.openTooltip() : m.closeTooltip(); const el = m.getElement && m.getElement(); if (el) el.classList.toggle("hot", on); }
     function focusPoi(key) {
-      const mc = document.getElementById("card-map");
-      if (mc && mc.classList.contains("collapsed")) { toggleCard("map", true); setTimeout(() => focusPoi(key), 150); return; }
+      const cat = key.replace(/[0-9]+$/, "");
+      if (!layerOn(cat)) toggleLayer(cat, true);
       const m = poiMarkers[key];
       if (!m || !leafletMap) return;
       leafletMap.setView(m.getLatLng(), Math.min(16, Math.max(leafletMap.getZoom(), 14)), { animate: true });
@@ -928,11 +1007,109 @@
       CARD_IDS.forEach(id => { setOpen(id, open); const el = document.getElementById("card-" + id); if (el) el.classList.toggle("collapsed", !open); });
       if (open) refreshMap();
     }
+
+    let view = "home";
+    let varsOpen = false;
+    function toggleVars() { varsOpen = !varsOpen; const el = document.querySelector(".vars-panel"); if (el) el.classList.toggle("open", varsOpen); }
+    function setRibbonH() { const r = document.querySelector(".ribbon"); if (r) document.documentElement.style.setProperty("--rib-h", r.offsetHeight + "px"); }
+    window.addEventListener("resize", setRibbonH);
+    function showHome() { view = "home"; render(); window.scrollTo({ top: 0 }); }
+
+    function costTableHtml(l, c, v) {
+      const sum = (v.pctS + v.pctD + v.pctA) || 100;
+      const pc = [v.pctS / sum, v.pctD / sum, v.pctA / sum];
+      const byPct = amt => pc.map(p => Math.round(amt * p));
+      const by3 = amt => { const e = Math.round(amt / 3); return [e, e, e]; };
+      const row = (label, parts, total, title) => `<tr${title ? ` title="${title}"` : ''}><td>${label}</td>${parts.map(x => `<td>${fmt(x)}</td>`).join('')}<td class="t">${fmt(total)}</td></tr>`;
+      const totRow = (label, rows, total) => { const t = [0, 1, 2].map(i => rows.reduce((a, r) => a + r[i], 0)); return `<tr class="tot"><td>${label}</td>${t.map(x => `<td>${fmt(x)}</td>`).join('')}<td class="t">${fmt(total)}</td></tr>`; };
+      // Monthly
+      const m = [], mh = [];
+      const add = (arr, html, label, parts, total, title) => { arr.push(parts); html.push(row(label, parts, total, title)); };
+      add(m, mh, `Rent <span class="muted">${v.pctS}/${v.pctD}/${v.pctA}</span>`, byPct(l.rent), l.rent);
+      if (c.utilities) add(m, mh, 'Utilities <span class="muted">÷3</span>', by3(c.utilities), c.utilities, `Electric $${c.elec} · Water/trash $${c.water} · Gas $${c.gas} · Internet $${c.net}`);
+      if (c.lawn) add(m, mh, 'Lawn <span class="muted">÷3</span>', by3(c.lawn), c.lawn);
+      if (c.maid) add(m, mh, 'Maid 2×/mo <span class="muted">÷3</span>', by3(c.maid), c.maid);
+      if (c.hoa) add(m, mh, 'HOA <span class="muted">÷3</span>', by3(c.hoa), c.hoa);
+      if (c.misc) add(m, mh, 'Pest/ins/misc <span class="muted">÷3</span>', by3(c.misc), c.misc);
+      const monthly = `<table class="ct"><thead><tr><th>Monthly</th><th>Seth</th><th>Davis</th><th>Austin</th><th>Total</th></tr></thead><tbody>${mh.join('')}${totRow('Per month', m, c.allIn)}</tbody></table>`;
+      // Move-in
+      const mv = [], mvh = [];
+      add(mv, mvh, '1st month rent', byPct(l.rent), l.rent);
+      if (c.deposit) add(mv, mvh, `Deposit <span class="muted">${v.depositSplit === 'three' ? '÷3' : 'rent %'}</span>`, v.depositSplit === 'three' ? by3(c.deposit) : byPct(c.deposit), c.deposit);
+      if (c.hookups) add(mv, mvh, 'Utility hookups <span class="muted">÷3</span>', by3(c.hookups), c.hookups);
+      if (c.moving) add(mv, mvh, 'Movers/truck <span class="muted">÷3</span>', by3(c.moving), c.moving);
+      if (c.fees) add(mv, mvh, 'App/admin/pet <span class="muted">÷3</span>', by3(c.fees), c.fees);
+      const movein = `<table class="ct mv"><thead><tr><th>One-time move-in</th><th>Seth</th><th>Davis</th><th>Austin</th><th>Total</th></tr></thead><tbody>${mvh.join('')}${totRow('Due at move-in', mv, c.moveTotal)}</tbody></table>`;
+      return monthly + movein;
+    }
+
+    // ---- Route-map layer toggles ----
+    let mapLayers = {};
+    function layerOn(k) { return !(saved.mapOff || {})[k]; }
+    function mapToggleHtml(l) {
+      const p = l.pois || {};
+      const chips = [
+        { k: "seth", lbl: '<span class="dot" style="background:var(--blue)"></span>S&amp;D route' },
+        { k: "austin", lbl: '<span class="dot" style="background:var(--red)"></span>Austin route' }
+      ].concat(Object.keys(POI_CATS).filter(k => (p[k] || []).length).map(k => ({ k, lbl: `${POI_CATS[k].icon} ${POI_CATS[k].label}` })));
+      return chips.map(ch => `<button class="mt ${layerOn(ch.k) ? 'on' : ''}" data-k="${ch.k}" onclick="toggleLayer('${ch.k}')">${ch.lbl}</button>`).join('');
+    }
+    function toggleLayer(k, force) {
+      saved.mapOff = saved.mapOff || {};
+      const on = force === undefined ? !layerOn(k) : force;
+      saved.mapOff[k] = !on; persist();
+      const lyr = mapLayers[k];
+      if (lyr && leafletMap) { on ? lyr.addTo(leafletMap) : leafletMap.removeLayer(lyr); }
+      document.querySelectorAll(`.mt[data-k="${k}"]`).forEach(b => b.classList.toggle("on", on));
+    }
+
+    // ---- Landing page: all houses on one map ----
+    let homeMap = null, homeMarkers = [];
+    function renderHome(filtered) {
+      const stage = document.getElementById("houseStage");
+      document.getElementById("moveChip").textContent = `${filtered.length} houses · hover a pin, click to open`;
+      stage.innerHTML = `
+        <div class="home">
+          <div id="homeMap"></div>
+          <div class="home-list">
+            <div class="hl-head">All houses <span class="muted">· sorted by ${document.getElementById("sortBy").selectedOptions[0].text}</span></div>
+            ${filtered.map((l, i) => { const c = calcCosts(l); return `
+              <div class="hl-row" onmouseenter="hoverHouse(${i}, true)" onmouseleave="hoverHouse(${i}, false)" onclick="goHouse(${i})">
+                <img src="${l.photos[0]}" loading="lazy" alt="" />
+                <div class="hl-mid"><div class="hl-addr">#${i + 1} ${l.address}${saved.shortlist[l.address] ? ' ★' : ''}</div>
+                  <div class="hl-sub">${l.city} · ${l.beds || 4}bd/${l.baths}ba · ${l.sqft.toLocaleString()} sf</div>
+                  <div class="hl-sub"><span class="b">S&amp;D ${l.sethMin}m</span> · <span class="r">Austin ${l.austinMin}m</span></div></div>
+                <div class="hl-price"><div>${fmt(l.rent)}</div><div class="muted">${fmt(c.allIn)} all-in</div></div>
+              </div>`; }).join('')}
+          </div>
+        </div>`;
+      document.getElementById("dotStrip").innerHTML = "";
+      if (leafletMap) { leafletMap.remove(); leafletMap = null; }
+      if (homeMap) { homeMap.remove(); homeMap = null; }
+      if (typeof L === "undefined") return;
+      homeMap = L.map("homeMap", { scrollWheelZoom: true });
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors' }).addTo(homeMap);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, pane: "shadowPane" }).addTo(homeMap);
+      const SETH = [33.03656, -96.82909], AUSTIN = [32.9043, -96.68066];
+      L.circleMarker(SETH, { radius: 10, color: "#fff", weight: 2, fillColor: "#3b82f6", fillOpacity: 1 }).addTo(homeMap).bindTooltip("<b>Seth &amp; Davis — work</b><br>2745 Dallas Pkwy, Plano", { className: "poi-tip" });
+      L.circleMarker(AUSTIN, { radius: 10, color: "#fff", weight: 2, fillColor: "#ef4444", fillOpacity: 1 }).addTo(homeMap).bindTooltip("<b>Austin — work</b><br>3333 Miller Park S, Garland", { className: "poi-tip" });
+      homeMarkers = filtered.map((l, i) => {
+        const c = calcCosts(l);
+        const m = L.marker([l.lat, l.lon], { icon: L.divIcon({ className: "hm-pin", html: `<span class="${saved.shortlist[l.address] ? 'star' : ''}">${i + 1}</span>`, iconSize: [26, 26], iconAnchor: [13, 13] }), riseOnHover: true }).addTo(homeMap);
+        m.bindTooltip(`<div class="hm-tip"><img src="${l.photos[0]}" alt="" /><b>#${i + 1} ${l.address}</b><br>${l.city}, TX ${l.zip}<br><b>${fmt(l.rent)}</b> rent · <b>${fmt(c.allIn)}</b>/mo all-in<br>Seth ${fmt(c.sethTotal)} · Davis ${fmt(c.davisTotal)} · Austin ${fmt(c.austinTotal)}<br><span class="b">S&amp;D ${l.sethMin}m (${l.sethMi} mi)</span> · <span class="r">Austin ${l.austinMin}m (${l.austinMi} mi)</span></div>`, { direction: "top", offset: [0, -12], className: "poi-tip" });
+        m.on("click", () => goHouse(i));
+        return m;
+      });
+      homeMap.fitBounds(L.latLngBounds(filtered.map(l => [l.lat, l.lon]).concat([SETH, AUSTIN])), { padding: [30, 30] });
+    }
+    function hoverHouse(i, on) { const m = homeMarkers[i]; if (!m) return; on ? m.openTooltip() : m.closeTooltip(); const el = m.getElement(); if (el) el.classList.toggle("hot", on); }
     let leafletMap = null;
     function drawMap(l) {
       const el = document.getElementById("houseMap");
       if (!el || typeof L === "undefined") { if (el) el.innerHTML = '<div style="padding:20px;color:#94a3b8">Map failed to load (offline?).</div>'; return; }
       if (leafletMap) { leafletMap.remove(); leafletMap = null; }
+      if (homeMap) { homeMap.remove(); homeMap = null; }
+      mapLayers = {};
       leafletMap = L.map(el, { scrollWheelZoom: false, zoomControl: true });
       L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
         maxZoom: 16, attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors'
@@ -942,17 +1119,21 @@
       }).addTo(leafletMap);
       const SETH = [33.03656, -96.82909], AUSTIN = [32.9043, -96.68066], H = [l.lat, l.lon];
       const gm = (dest) => `https://www.google.com/maps/dir/?api=1&origin=${l.lat},${l.lon}&destination=${encodeURIComponent(dest)}&travelmode=driving`;
-      const rs = L.polyline(l.routeSeth || [H, SETH], { color: "#3b82f6", weight: 5, opacity: 0.9 }).addTo(leafletMap)
+      const rs = L.polyline(l.routeSeth || [H, SETH], { color: "#3b82f6", weight: 5, opacity: 0.9 })
         .bindPopup(`<b>House → Seth &amp; Davis's work</b><br>${l.sethMi} mi · ~${l.sethMin} min off-peak<br><a href="${gm('2745 Dallas Pkwy, Plano, TX 75093')}" target="_blank">Live traffic in Google Maps ↗</a>`);
-      const ra = L.polyline(l.routeAustin || [H, AUSTIN], { color: "#ef4444", weight: 5, opacity: 0.9 }).addTo(leafletMap)
+      const ra = L.polyline(l.routeAustin || [H, AUSTIN], { color: "#ef4444", weight: 5, opacity: 0.9 })
         .bindPopup(`<b>House → Austin's work</b><br>${l.austinMi} mi · ~${l.austinMin} min off-peak<br><a href="${gm('3333 Miller Park S, Garland, TX 75042')}" target="_blank">Live traffic in Google Maps ↗</a>`);
+      rs.bindTooltip(`S&amp;D: ${l.sethMi} mi · ${l.sethMin}m`, { sticky: true, className: 'poi-tip' }); ra.bindTooltip(`Austin: ${l.austinMi} mi · ${l.austinMin}m`, { sticky: true, className: 'poi-tip' });
+      mapLayers.seth = rs; mapLayers.austin = ra;
+      if (layerOn('seth')) rs.addTo(leafletMap);
+      if (layerOn('austin')) ra.addTo(leafletMap);
       L.circleMarker(SETH, { radius: 9, color: "#fff", weight: 2, fillColor: "#3b82f6", fillOpacity: 1 }).addTo(leafletMap)
         .bindPopup(`<b>Seth &amp; Davis — Work</b><br>2745 Dallas Pkwy, Plano 75093<br><a href="${gm('2745 Dallas Pkwy, Plano, TX 75093')}" target="_blank">Directions from house ↗</a>`);
       L.circleMarker(AUSTIN, { radius: 9, color: "#fff", weight: 2, fillColor: "#ef4444", fillOpacity: 1 }).addTo(leafletMap)
         .bindPopup(`<b>Austin — Work</b><br>3333 Miller Park S, Garland 75042<br><a href="${gm('3333 Miller Park S, Garland, TX 75042')}" target="_blank">Directions from house ↗</a>`);
       const star = L.divIcon({ className: "", html: '<div class="star-icon">★</div>', iconSize: [26, 26], iconAnchor: [13, 13] });
       L.marker(H, { icon: star, zIndexOffset: 1000 }).addTo(leafletMap)
-        .bindPopup(`<b>${l.address}</b><br>${l.city}, TX ${l.zip}<br>${fmt(l.rent)}/mo · Built ${l.year}<br><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l.address + ', ' + l.city + ', TX ' + l.zip)}" target="_blank">Open in Google Maps ↗</a>`);
+        .bindPopup(`<b>${l.address}</b><br>${l.city}, TX ${l.zip}<br>${fmt(l.rent)}/mo<br><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l.address + ', ' + l.city + ', TX ' + l.zip)}" target="_blank">Open in Google Maps ↗</a>`);
       poiMarkers = {};
       const overlays = {};
       const p = l.pois || {};
@@ -967,12 +1148,12 @@
           m.addTo(grp);
           poiMarkers[k + i] = m;
         });
-        grp.addTo(leafletMap);
-        overlays[`${POI_CATS[k].icon} ${POI_CATS[k].label}`] = grp;
+        mapLayers[k] = grp;
+        if (layerOn(k)) grp.addTo(leafletMap);
       });
-      if (Object.keys(overlays).length) L.control.layers(null, overlays, { collapsed: true }).addTo(leafletMap);
       window._mapBounds = L.latLngBounds([H, SETH, AUSTIN].concat(l.routeSeth || [], l.routeAustin || []));
       leafletMap.fitBounds(window._mapBounds, { padding: [24, 24] });
+      const lm = leafletMap; setTimeout(() => { if (lm === leafletMap) { lm.invalidateSize(); lm.fitBounds(window._mapBounds, { padding: [20, 20] }); } }, 80);
     }
 
     function calcCosts(l) {
@@ -1140,6 +1321,8 @@
         return;
       }
 
+      setRibbonH();
+      if (view === "home") { renderHome(filtered); return; }
       const l = filtered[currentHouseIdx];
       const v = saved.vars;
       const c = calcCosts(l);
@@ -1170,114 +1353,96 @@
       ].filter(Boolean).join(" + ");
 
       stage.innerHTML = `
-        <div class="cc-tools"><button class="btn" onclick="setAllCards(true)">Expand all</button><button class="btn" onclick="setAllCards(false)">Collapse all</button></div>
-        <div class="house-grid">
-          <div class="col-stack">
-            <section class="card-box">
-              <div class="media-tabs">
-                <button class="${mediaMode === 'photos' ? 'on' : ''}" onclick="setMedia('photos')">📷 Photos (${l.photos.length})</button>
-                <button class="${mediaMode === 'street' ? 'on' : ''}" onclick="setMedia('street')">📍 Street View</button>
-                <span class="media-links">
-                  <a target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${l.lat},${l.lon}">Full Street View ↗</a>
-                  <a target="_blank" rel="noopener" href="https://earth.google.com/web/@${l.lat},${l.lon},200a,600d,35y,0h,60t,0r">Earth 3D ↗</a>
-                  <a target="_blank" rel="noopener" href="https://www.google.com/maps/@${l.lat},${l.lon},17z/data=!3m1!1e3">Satellite ↗</a>
-                </span>
+        <div class="quad">
+          <!-- Q1: Photos / Street View -->
+          <div class="q q-photo">
+            <div class="media-tabs">
+              <button class="${mediaMode === 'photos' ? 'on' : ''}" onclick="setMedia('photos')">📷 Photos (${l.photos.length})</button>
+              <button class="${mediaMode === 'street' ? 'on' : ''}" onclick="setMedia('street')">📍 Street View</button>
+              <span class="media-links">
+                <a target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${l.lat},${l.lon}">Full Street View ↗</a>
+                <a target="_blank" rel="noopener" href="https://earth.google.com/web/@${l.lat},${l.lon},200a,600d,35y,0h,60t,0r">Earth 3D ↗</a>
+                <a target="_blank" rel="noopener" href="https://www.google.com/maps/@${l.lat},${l.lon},17z/data=!3m1!1e3">Satellite ↗</a>
+              </span>
+            </div>
+            ${mediaMode === 'street' ? `<iframe class="q-sv" referrerpolicy="no-referrer-when-downgrade" allowfullscreen src="https://maps.google.com/maps?q=&layer=c&cbll=${l.lat},${l.lon}&cbp=11,0,0,0,0&output=svembed"></iframe>` : `
+            <div class="gallery-stage">
+              <img id="mainPhoto" src="${l.photos[pIdx]}" alt="${l.address}" onclick="openLightbox()" />
+              <button class="g-arrow g-prev" onclick="stepPhoto(-1)" title="Previous photo">‹</button>
+              <button class="g-arrow g-next" onclick="stepPhoto(1)" title="Next photo">›</button>
+              <div class="g-overlay-top">
+                <div>${l.diffMin <= 5 ? `<span class="pill midpoint">★ Midpoint · ${l.diffMin}m gap</span>` : `<span class="pill">${l.diffMin}m commute gap</span>`}</div>
+                <div class="appl-row">${applBadge("Washer", l.washer)}${applBadge("Dryer", l.dryer)}${applBadge("Fridge", l.fridge)}</div>
               </div>
-              ${mediaMode === 'street' ? `<div class="gallery-stage"><iframe class="sv-stage" referrerpolicy="no-referrer-when-downgrade" allowfullscreen src="https://maps.google.com/maps?q=&layer=c&cbll=${l.lat},${l.lon}&cbp=11,0,0,0,0&output=svembed"></iframe></div>` : `
-              <div class="gallery-stage">
-                <img id="mainPhoto" src="${l.photos[pIdx]}" alt="${l.address}" onclick="openLightbox()" />
-                <button class="g-arrow g-prev" onclick="stepPhoto(-1)" title="Previous photo">‹</button>
-                <button class="g-arrow g-next" onclick="stepPhoto(1)" title="Next photo">›</button>
-                <div class="g-overlay-top">
-                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <span class="pill ${yearClass}">Built ${l.yearApprox ? '~' : ''}${l.year}</span>
-                    ${l.diffMin <= 5 ? `<span class="pill midpoint">★ Dead-Even Midpoint (${l.diffMin}m gap)</span>` : `<span class="pill">${l.diffMin}m commute gap</span>`}
-                  </div>
-                  <div style="text-align:right;">
-                    <span class="pill">${l.city}, TX ${l.zip}</span>
-                    <div class="appl-row">${applBadge("Washer", l.washer)}${applBadge("Dryer", l.dryer)}${applBadge("Fridge", l.fridge)}</div>
-                  </div>
-                </div>
-                <div class="g-overlay-bot">
-                  <div class="g-counter" onclick="openLightbox()">📷 Photo ${pIdx + 1} of ${l.photos.length} · Fullscreen ⤢</div>
-                  <div class="g-price">${fmt(l.rent)}/mo</div>
-                </div>
+              <div class="g-overlay-bot">
+                <div class="g-counter" onclick="openLightbox()">📷 ${pIdx + 1} / ${l.photos.length} · Fullscreen ⤢</div>
+                <div class="g-price">${fmt(l.rent)}/mo</div>
               </div>
-              <div class="thumb-strip" id="thumbStrip">
-                ${l.photos.map((u, ti) => `<img src="${u}" loading="lazy" class="${ti === pIdx ? 'active' : ''}" onclick="setPhoto(${ti})" />`).join('')}
-              </div>
-              `}
-            </section>
-
-            <section class="card-box cc ${isOpen('status',true) ? '' : 'collapsed'}" id="card-status">
-              <button class="cc-head" onclick="toggleCard('status', true)"><span class="cc-title">✅ Availability &amp; Notes</span><span class="cc-sum">${STATUS_LABEL[st] || ""}</span><span class="cc-chev">▾</span></button>
-              <div class="cc-body card-pad">
-              <div class="recheck-row">
-                <div class="links-row">
-                  ${(l.links || []).map(lk => `<a class="link-pill" href="${lk.url}" target="_blank" rel="noopener">Recheck ${lk.label} ↗</a>`).join('')}
-                  <a class="link-pill" href="${zSearchUrl}" target="_blank" rel="noopener">Google ↗</a>
-                </div>
-                <select class="status-select st-${st}" onchange="setStatus(this.value)">
-                  <option value="unchecked" ${st === 'unchecked' ? 'selected' : ''}>⏳ Needs Recheck</option>
-                  <option value="available" ${st === 'available' ? 'selected' : ''}>✅ Available</option>
-                  <option value="pending" ${st === 'pending' ? 'selected' : ''}>⚠ Pending</option>
-                  <option value="offmarket" ${st === 'offmarket' ? 'selected' : ''}>❌ Off-Market</option>
-                </select>
-              </div>
-              ${checkedAt ? `<div style="font-size:0.71rem; color:var(--muted); margin-top:6px;">Last checked: ${checkedAt}</div>` : ``}
-              <input class="note-input" type="text" placeholder="Add tour notes, landlord phone, pet fee..." value="${note.replace(/"/g, '&quot;')}" onchange="setNote(this.value)" />
-              </div>
-            </section>
-
-
+            </div>
+            <div class="thumb-strip" id="thumbStrip">
+              ${l.photos.map((u, ti) => `<img src="${u}" loading="lazy" class="${ti === pIdx ? 'active' : ''}" onclick="setPhoto(${ti})" />`).join('')}
+            </div>`}
           </div>
-          <div class="col-stack">
-            <section class="card-box cc ${isOpen('info',true) ? '' : 'collapsed'}" id="card-info">
-              <button class="cc-head" onclick="toggleCard('info', true)"><span class="cc-title">🏠 Overview</span><span class="cc-sum">${fmt(l.rent)}/mo · ${l.sqft.toLocaleString()} sf</span><span class="cc-chev">▾</span></button>
-              <div class="cc-body card-pad">
-              <h1 class="house-title">${l.address}</h1>
-              <div class="house-sub">${l.city}, TX ${l.zip} · ${l.neighborhood} · ${l.isd}</div>
-              <div class="specs-row">
-                <span class="spec-chip">${l.beds || 4} Bed · ${l.baths} Ba</span>
-                <span class="spec-chip">${l.sqft.toLocaleString()} sq ft ($${(l.rent / l.sqft).toFixed(2)}/sf)</span>
-                <span class="spec-chip">${l.type}</span>
-                <span class="spec-chip">Built ${l.yearApprox ? '~' : ''}${l.year}</span>
-                <span class="spec-chip">Pets: ${l.petNote || 'Confirm'}</span>
-                <span class="spec-chip" title="${(l.hoa && l.hoa.note) || ''}">${hoaText(l)}</span>
-                <span class="spec-chip">Lawn: ${l.lawn === 'likely' ? 'likely HOA-maintained (verify)' : 'we handle it'}</span>
-              </div>
-              <p class="highlights">${l.highlights}</p>
-              </div>
-            </section>
 
-            <section class="card-box cc ${isOpen('monthly',true) ? '' : 'collapsed'}" id="card-monthly">
-              <button class="cc-head" onclick="toggleCard('monthly', true)"><span class="cc-title">💵 Monthly Cost Per Person</span><span class="cc-sum">${fmt(c.allIn)}/mo · S ${fmt(c.sethTotal)} · D ${fmt(c.davisTotal)} · A ${fmt(c.austinTotal)}</span><span class="cc-chev">▾</span></button>
-              <div class="cc-body card-pad">
-              <div class="cost-header">
-                <span class="cost-label">Estimated All-In Monthly</span>
-                <span class="cost-total">${fmt(c.allIn)}/mo</span>
-              </div>
-              <div class="cost-breakdown-text">${costParts}</div>
+          <!-- Q2: Route map with layer toggles -->
+          <div class="q q-map">
+            <div class="q-head">
+              <span class="q-title">Route Map</span>
+              <div class="map-toggles">${mapToggleHtml(l)}</div>
+            </div>
+            <div id="houseMap"></div>
+          </div>
 
-              <div class="rm-grid">
-                <div class="rm-card seth">
-                  <div class="rm-name">Seth (${v.pctS}%)</div>
-                  <div class="rm-amt">${fmt(c.sethTotal)}</div>
-                  <div class="rm-sub">${fmt(c.sethRent)} + ${fmt(c.sharedEach)}</div>
-                </div>
-                <div class="rm-card davis">
-                  <div class="rm-name">Davis (${v.pctD}%)</div>
-                  <div class="rm-amt">${fmt(c.davisTotal)}</div>
-                  <div class="rm-sub">${fmt(c.davisRent)} + ${fmt(c.sharedEach)}</div>
-                </div>
-                <div class="rm-card austin">
-                  <div class="rm-name">Austin (${v.pctA}%)</div>
-                  <div class="rm-amt">${fmt(c.austinTotal)}</div>
-                  <div class="rm-sub">${fmt(c.austinRent)} + ${fmt(c.sharedEach)}</div>
-                </div>
+          <!-- Q3: Overview + costs -->
+          <div class="q q-info">
+            <div class="ov-top">
+              <div style="min-width:0;">
+                <h1 class="ov-title">${l.address}</h1>
+                <div class="ov-sub">${l.city}, TX ${l.zip} · ${l.neighborhood} · ${l.isd}</div>
               </div>
-              <details class="vars-details" ${isOpen('v-monthly',false) ? 'open' : ''} ontoggle="setOpen('v-monthly', this.open)">
-                <summary>⚙ Adjust monthly variables &amp; rent split</summary>
+              <select class="status-select st-${st}" onchange="setStatus(this.value)" title="${checkedAt ? 'Last checked ' + checkedAt : 'Not checked yet'}">
+                <option value="unchecked" ${st === 'unchecked' ? 'selected' : ''}>⏳ Needs Recheck</option>
+                <option value="available" ${st === 'available' ? 'selected' : ''}>✅ Available</option>
+                <option value="pending" ${st === 'pending' ? 'selected' : ''}>⚠ Pending</option>
+                <option value="offmarket" ${st === 'offmarket' ? 'selected' : ''}>❌ Off-Market</option>
+              </select>
+            </div>
+            <div class="ov-chips">
+              <span>${l.beds || 4} bd · ${l.baths} ba</span>
+              <span>${l.sqft.toLocaleString()} sf · $${(l.rent / l.sqft).toFixed(2)}/sf</span>
+              <span>${l.type}</span>
+              <span title="${(l.hoa && l.hoa.note) || ''}">${hoaText(l)}</span>
+              <span>Lawn: ${l.lawn === 'likely' ? 'likely HOA (verify)' : 'we handle'}</span>
+              <span class="b">S&amp;D ${l.sethMin}m · ${l.sethMi} mi</span>
+              <span class="r">Austin ${l.austinMin}m · ${l.austinMi} mi</span>
+            </div>
+            <div class="ov-hl" title="${l.highlights.replace(/"/g, '&quot;')}">${l.highlights}</div>
+            <div class="cost-two">
+              ${costTableHtml(l, c, v)}
+            </div>
+            <div class="ov-foot">
+              <button class="btn" onclick="toggleVars()">⚙ Adjust costs &amp; split</button>
+              ${(l.links || []).map(lk => `<a href="${lk.url}" target="_blank" rel="noopener">${lk.label} ↗</a>`).join('')}
+              <a href="${zSearchUrl}" target="_blank" rel="noopener">Google ↗</a>
+            </div>
+            <input class="note-input" type="text" placeholder="Tour notes, landlord phone, pet fee..." value="${note.replace(/"/g, '&quot;')}" onchange="setNote(this.value)" />
+          </div>
+
+          <!-- Q4: Commute + nearby -->
+          <div class="q q-area">
+            <div class="q-head">
+              <span class="q-title">Hourly Commute</span>
+              <span class="t-pill blue"><span class="dot" style="background:var(--blue);"></span>S&amp;D ${l.sethMin}–${bluePeak}m</span>
+              <span class="t-pill red"><span class="dot" style="background:var(--red);"></span>Austin ${l.austinMin}–${redPeak}m</span>
+            </div>
+            <div class="q-chart">${buildHourlyTrafficSvg(l)}</div>
+            <div class="q-head" style="margin-top:6px;"><span class="q-title">Nearby Essentials</span><span class="q-note">hover to find on map · click to zoom</span></div>
+            <div class="poi-grid">${poiListHtml(l)}</div>
+          </div>
+        </div>
+
+        <div class="vars-panel ${varsOpen ? 'open' : ''}">
+          <div class="vp-head"><strong>Cost variables</strong><button class="btn" onclick="toggleVars()">✕ Close</button></div>
               <div class="vars-mini">
                 <div class="vars-mini-head">
                   <span>Toggleable Variables (Shared ÷ 3)</span>
@@ -1332,32 +1497,8 @@
                   </div>
                 </div>
               </div>
-              </details>
-              </div>
-            </section>
 
-            <section class="card-box cc ${isOpen('movein',true) ? '' : 'collapsed'}" id="card-movein">
-              <button class="cc-head" onclick="toggleCard('movein', true)"><span class="cc-title">📦 Move-In Cash</span><span class="cc-sum">${fmt(c.moveTotal)} · S ${fmt(c.moveSeth)} · D ${fmt(c.moveDavis)} · A ${fmt(c.moveAustin)}</span><span class="cc-chev">▾</span></button>
-              <div class="cc-body card-pad">
-              <div class="cost-header">
-                <span class="cost-label">Estimated Move-In Cash (Running Total)</span>
-                <span class="cost-total" style="color:var(--amber);">${fmt(c.moveTotal)}</span>
-              </div>
-              <div class="mi-lines">
-                <span>First month's rent (split ${v.pctS}/${v.pctD}/${v.pctA})</span><span>${fmt(l.rent)}</span>
-                ${v.depositOn ? `<span>Security deposit = 1 month (${v.depositSplit === 'three' ? '÷ 3' : 'by rent %'})</span><span>${fmt(c.deposit)}</span>` : ''}
-                ${c.hookups ? `<span>First-time utility hookups / deposits (÷ 3)</span><span>${fmt(c.hookups)}</span>` : ''}
-                ${c.moving ? `<span>Move cost — movers / truck (÷ 3)</span><span>${fmt(c.moving)}</span>` : ''}
-                ${c.fees ? `<span>Application / admin / pet fees (÷ 3)</span><span>${fmt(c.fees)}</span>` : ''}
-                <span class="tot">Total due at move-in</span><span class="tot">${fmt(c.moveTotal)}</span>
-              </div>
-              <div class="rm-grid">
-                <div class="rm-card seth"><div class="rm-name">Seth</div><div class="rm-amt">${fmt(c.moveSeth)}</div><div class="rm-sub">${fmt(c.sethRent)} rent + ${fmt(c.moveSeth - c.sethRent)}</div></div>
-                <div class="rm-card davis"><div class="rm-name">Davis</div><div class="rm-amt">${fmt(c.moveDavis)}</div><div class="rm-sub">${fmt(c.davisRent)} rent + ${fmt(c.moveDavis - c.davisRent)}</div></div>
-                <div class="rm-card austin"><div class="rm-name">Austin</div><div class="rm-amt">${fmt(c.moveAustin)}</div><div class="rm-sub">${fmt(c.austinRent)} rent + ${fmt(c.moveAustin - c.austinRent)}</div></div>
-              </div>
-              <details class="vars-details" ${isOpen('v-move',false) ? 'open' : ''} ontoggle="setOpen('v-move', this.open)">
-                <summary>⚙ Adjust move-in variables</summary>
+          <div style="height:10px"></div>
               <div class="vars-mini">
                 <div class="vars-mini-head">
                   <span>Move-In Variables (everything but rent ÷ 3)</span>
@@ -1401,46 +1542,7 @@
                   </div>
                 </div>
               </div>
-              </details>
-              </div>
-            </section>
 
-          </div>
-        </div>
-        <div class="area-grid">
-            <section class="card-box cc ${isOpen('map',true) ? '' : 'collapsed'}" id="card-map">
-              <button class="cc-head" onclick="toggleCard('map', true)"><span class="cc-title">🗺 Route Map</span><span class="cc-sum">S&amp;D ${l.sethMin}m · Austin ${l.austinMin}m</span><span class="cc-chev">▾</span></button>
-              <div class="cc-body card-pad">
-              <div id="houseMap"></div>
-              <div class="map-legend">
-                <span><span style="color:#fbbf24;font-size:15px;">★</span> House</span>
-                <span><span class="dot" style="background:var(--blue);"></span> Seth &amp; Davis's work</span>
-                <span><span class="dot" style="background:var(--red);"></span> Austin's work</span>
-                ${Object.keys(POI_CATS).filter(k => (l.pois || {})[k] && l.pois[k].length).map(k => `<span>${POI_CATS[k].icon} ${POI_CATS[k].label}</span>`).join('')}
-                <span>Click a pin, route, or place in the list</span>
-              </div>
-              </div>
-            </section>
-            <section class="card-box cc ${isOpen('nearby',true) ? '' : 'collapsed'}" id="card-nearby">
-              <button class="cc-head" onclick="toggleCard('nearby', true)"><span class="cc-title">📌 Nearby Essentials</span><span class="cc-sum">miles · click to pin</span><span class="cc-chev">▾</span></button>
-              <div class="cc-body card-pad nearby-body">
-              ${poiListHtml(l)}
-              </div>
-            </section>
-            <section class="card-box cc ${isOpen('traffic',true) ? '' : 'collapsed'}" id="card-traffic">
-              <button class="cc-head" onclick="toggleCard('traffic', true)"><span class="cc-title">🚗 Hourly Commute</span><span class="cc-sum">peak S&amp;D ${bluePeak}m · Austin ${redPeak}m</span><span class="cc-chev">▾</span></button>
-              <div class="cc-body card-pad">
-                <div class="traffic-pills">
-                  <span class="t-pill blue"><span class="dot" style="background:var(--blue);"></span>Seth &amp; Davis: ${l.sethMin}–${bluePeak}m (${l.sethMi} mi)</span>
-                  <span class="t-pill red"><span class="dot" style="background:var(--red);"></span>Austin: ${l.austinMin}–${redPeak}m (${l.austinMi} mi)</span>
-                </div>
-              ${buildHourlyTrafficSvg(l)}
-              <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:6px; font-size:0.74rem; color:var(--muted);">
-                <span><strong style="color:#93c5fd;">Blue:</strong> 2745 Dallas Pkwy, Plano 75093 (Seth &amp; Davis)</span>
-                <span><strong style="color:#fca5a5;">Red:</strong> 3333 Miller Park S, Garland 75042 (Austin)</span>
-              </div>
-              </div>
-            </section>
         </div>
       `;
 
@@ -1459,6 +1561,7 @@
     function goHouse(i) {
       const filtered = getFiltered();
       if (!filtered.length) return;
+      view = "house";
       currentHouseIdx = (i + filtered.length) % filtered.length;
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
